@@ -19,10 +19,10 @@ export interface ChatUpdateGroupType extends EnvOptionsType {
   signer?: SignerType | null;
   chatId: string;
   groupName: string;
-  groupImage: string | null;
-  groupDescription: string;
   members: Array<string>;
   admins: Array<string>;
+  groupImage?: string | null;
+  groupDescription?: string | null;
   pgpPrivateKey?: string | null;
   scheduleAt?: Date | null;
   scheduleEnd?: Date | null;
@@ -67,10 +67,10 @@ export const updateGroup = async (
     updateGroupRequestValidator(
       chatId,
       groupName,
-      groupDescription,
       members,
       admins,
-      address
+      address,
+      groupDescription
     );
 
     const connectedUser = await getConnectedUserV2(wallet, pgpPrivateKey, env);
@@ -101,12 +101,12 @@ export const updateGroup = async (
     const apiEndpoint = `${API_BASE_URL}/v1/chat/groups/${chatId}`;
     const body: IUpdateGroupRequestPayload = updateGroupPayload(
       groupName,
-      groupImage,
-      groupDescription,
       convertedMembers,
       convertedAdmins,
       connectedUser.did,
       verificationProof,
+      groupDescription,
+      groupImage,
       scheduleAt,
       scheduleEnd,
       status,
