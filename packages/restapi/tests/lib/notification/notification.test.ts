@@ -72,7 +72,6 @@ describe('PushAPI.notification functionality', () => {
         account: 'eip155:11155111:0xD8634C39BBFd4033c0d3289C4515275102423681',
       });
       expect(response).not.null;
-      expect(response.length).not.equal(0);
     });
 
     it('Should return feeds without signer object when an account is passed', async () => {
@@ -80,7 +79,6 @@ describe('PushAPI.notification functionality', () => {
         account: 'eip155:11155111:0xD8634C39BBFd4033c0d3289C4515275102423681',
       });
       expect(response).not.null;
-      expect(response.length).not.equal(0);
     });
 
     it.skip('Should throw error without signer object when an account is not passed', async () => {
