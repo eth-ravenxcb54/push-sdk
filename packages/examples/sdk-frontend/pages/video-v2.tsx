@@ -33,11 +33,8 @@ const VideoV2: NextPage = () => {
   const [showCallDisconnectedToast, setShowCallDisconnectedToast] =
     useState(false);
   const [showCallConnectedToast, setShowCallConnectedToast] = useState(false);
-  const [callEndedReinitialize, setCallEndedReinitialize] = useState(false);
-
+  const [userDeniedCallStatus, setUserDeniedCallStatus] = useState(false);
   const initializePushAPI = async () => {
-    console.log('initializePushAPI');
-    setCallEndedReinitialize(false);
     const userAlice = await PushAPI.initialize(signer, {
       env: CONSTANTS.ENV.DEV,
     });
@@ -67,17 +64,17 @@ const VideoV2: NextPage = () => {
 
       // If the received status is ApproveVideo that means we can connect the video call
       if (data.event === VideoEventType.ApproveVideo) {
-        // setLatestVideoEvent(data);
-
-        // // connecting the call using received peerInfo
-        // aliceVideoCall.current.connect(data.peerInfo);
         console.log('ApproveVideo', data);
         setShowCallConnectedToast(true);
+        setLatestVideoEvent(data);
       }
 
       // If the received status is DenyVideo that means the call has ended
       if (data.event === VideoEventType.DenyVideo) {
         // here you can do a window reload
+        console.log('DenyVideo', data);
+        setUserDeniedCallStatus(true);
+        initializePushAPI();
       }
 
       // If the received status is ConnectVideo that means the call was connected
@@ -89,8 +86,9 @@ const VideoV2: NextPage = () => {
 
       // If the received status is DisconnectVideo that means the call has ended/someone hung up after it was connected
       if (data.event === VideoEventType.DisconnectVideo) {
+        console.log('DisconnectVideo', data);
         setShowCallDisconnectedToast(true);
-        setCallEndedReinitialize(true);
+        initializePushAPI();
       }
     });
 
@@ -107,9 +105,8 @@ const VideoV2: NextPage = () => {
 
   useEffect(() => {
     if (!signer) return;
-
     initializePushAPI();
-  }, [callEndedReinitialize]);
+  }, [signer]);
 
   useEffect(() => {
     console.log('isPushStreamConnected', isPushStreamConnected);
@@ -126,16 +123,17 @@ const VideoV2: NextPage = () => {
     setShowIncomingVideoModal(false);
   };
   const denyIncomingCall = async () => {
-    console.log('denyIncomingCall', latestVideoEvent?.peerInfo);
     await aliceVideoCall.current.deny(latestVideoEvent?.peerInfo);
     setShowIncomingVideoModal(false);
+    initializePushAPI();
   };
   const endCall = async () => {
     console.log(latestVideoEvent?.peerInfo?.address);
     await aliceVideoCall.current.disconnect(
       latestVideoEvent?.peerInfo?.address
     );
-    setCallEndedReinitialize(true);
+
+    initializePushAPI();
   };
 
   return (
@@ -146,6 +144,7 @@ const VideoV2: NextPage = () => {
         <div>
           {showCallDisconnectedToast && <Toast message="Call ended!" />}
           {showCallConnectedToast && <Toast message="Call Connected!" />}
+          {userDeniedCallStatus && <Toast message="User denied call!" />}
           <HContainer>
             <input
               onChange={(e) => setRecipientAddress(e.target.value)}
@@ -190,6 +189,12 @@ const VideoV2: NextPage = () => {
                 onReject={denyIncomingCall}
               />
             )}
+          </HContainer>
+          <HContainer>
+            <p>LOCAL VIDEO: {data?.local.video ? 'TRUE' : 'FALSE'}</p>
+            <p>LOCAL AUDIO: {data?.local.audio ? 'TRUE' : 'FALSE'}</p>
+            <p>INCOMING VIDEO: {data?.incoming[0]?.video ? 'TRUE' : 'FALSE'}</p>
+            <p>INCOMING AUDIO: {data?.incoming[0]?.audio ? 'TRUE' : 'FALSE'}</p>
           </HContainer>
           <HContainer>
             <VContainer>

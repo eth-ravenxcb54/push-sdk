@@ -3,6 +3,7 @@ import styled from 'styled-components';
 
 interface ToastProps {
   message: string;
+  bg: string;
 }
 
 const ToastContainer = styled.div`
@@ -10,7 +11,7 @@ const ToastContainer = styled.div`
   bottom: 20px;
   left: 50%;
   transform: translateX(-50%);
-  background-color: #333;
+  background-color: ${(props) => props.bg};
   color: #fff;
   padding: 10px 20px;
   border-radius: 5px;
@@ -19,7 +20,7 @@ const ToastContainer = styled.div`
   z-index: 1000;
 `;
 
-const Toast: React.FC<ToastProps> = ({ message }) => {
+const Toast: React.FC<ToastProps> = ({ message, bg }) => {
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
@@ -32,7 +33,11 @@ const Toast: React.FC<ToastProps> = ({ message }) => {
     };
   }, []);
 
-  return <ToastContainer visible={visible}>{message}</ToastContainer>;
+  return (
+    <ToastContainer visible={visible} bg={bg}>
+      {message}
+    </ToastContainer>
+  );
 };
 
 export default Toast;

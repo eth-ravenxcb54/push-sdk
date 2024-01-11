@@ -21,6 +21,7 @@ const IncomingVideoModalWrapper = styled.div`
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
+  z-index: 100;
 `;
 
 const CallerID = styled.div`
@@ -42,11 +43,13 @@ const Button = styled.button`
 const GreenButton = styled(Button)`
   background-color: #4caf50;
   color: #fff;
+  cursor: pointer;
 `;
 
 const RedButton = styled(Button)`
   background-color: #f44336;
   color: #fff;
+  cursor: pointer;
 `;
 const ButtonContainer = styled.div`
   display: flex;
@@ -60,7 +63,7 @@ const IncomingVideoModal = ({
 }: IncomingVideoModalProps) => {
   return (
     <IncomingVideoModalWrapper>
-      <CallerID>{callerID}</CallerID>
+      <CallerID>{callerID} is calling... </CallerID>
       <ButtonContainer>
         <GreenButton onClick={onAccept}>Accept</GreenButton>
         <RedButton onClick={onReject}>Reject</RedButton>
